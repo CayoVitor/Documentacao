@@ -1,0 +1,1 @@
+Esta pasta reúne somente a documentação da Aula 17. Comece pelo README.md. Os comandos e os links das aulas no README se referem ao projeto completo. Os comentários Javadoc estão reunidos em Alteracoes-Javadoc.patch para revisão.

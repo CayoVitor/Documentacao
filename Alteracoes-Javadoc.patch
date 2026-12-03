@@ -1,0 +1,869 @@
+diff --git a/Aula-08/src/siga/AlunoDAO.java b/Aula-08/src/siga/AlunoDAO.java
+index 7b2f2d4..6bbe377 100644
+--- a/Aula-08/src/siga/AlunoDAO.java
++++ b/Aula-08/src/siga/AlunoDAO.java
+@@ -2,11 +2,41 @@ package siga;
+ 
+ import java.util.List;
+ 
++/** Operações de cadastro identificadas pela matrícula do aluno. */
+ public interface AlunoDAO {
+ 
++    /**
++     * Cria um cadastro para uma matrícula disponível.
++     *
++     * @param aluno cadastro com a matrícula que será usada como chave
++     * @throws IllegalStateException se a matrícula já estiver cadastrada
++     */
+     void inserir(Aluno aluno);
++    /**
++     * Procura o registro pelo identificador exato.
++     *
++     * @param matricula identificador usado no cadastro
++     * @return registro encontrado ou {@code null} se não houver cadastro
++     */
+     Aluno buscarPorMatricula(String matricula);
++    /**
++     * Obtém o conteúdo atual do cadastro.
++     *
++     * @return nova lista na ordem de inserção, possivelmente vazia
++     */
+     List<Aluno> listarTodos();
++    /**
++     * Substitui os dados de um cadastro existente.
++     *
++     * @param aluno registro com a matrícula existente e os novos dados
++     * @throws IllegalStateException se a matrícula estiver ausente
++     */
+     void atualizar(Aluno aluno);
++    /**
++     * Exclui um cadastro existente.
++     *
++     * @param matricula identificador exato do cadastro
++     * @throws IllegalStateException se a matrícula estiver ausente
++     */
+     void remover(String matricula);
+ }
+diff --git a/Aula-08/src/siga/ServicoAluno.java b/Aula-08/src/siga/ServicoAluno.java
+index 3b748e8..3d43ad6 100644
+--- a/Aula-08/src/siga/ServicoAluno.java
++++ b/Aula-08/src/siga/ServicoAluno.java
+@@ -9,11 +9,25 @@ public class ServicoAluno {
+         this.dao = dao;
+     }
+ 
++    /**
++     * Valida os dados e inclui o aluno no cadastro.
++     *
++     * @param aluno cadastro com nome e matrícula não vazios e média finita de 0 a 10, inclusive
++     * @throws IllegalArgumentException se o cadastro não atender às condições
++     * @throws IllegalStateException se a matrícula já estiver cadastrada
++     */
+     public void cadastrar(Aluno aluno) {
+         validar(aluno);
+         dao.inserir(aluno);
+     }
+ 
++    /**
++     * Recupera um aluno cadastrado pelo identificador.
++     *
++     * @param matricula identificador exato do cadastro
++     * @return aluno localizado
++     * @throws IllegalStateException se não houver registro com esse identificador
++     */
+     public Aluno consultar(String matricula) {
+         Aluno aluno = dao.buscarPorMatricula(matricula);
+         if (aluno == null) {
+@@ -22,15 +36,33 @@ public class ServicoAluno {
+         return aluno;
+     }
+ 
++    /**
++     * Consulta os cadastros disponíveis no DAO.
++     *
++     * @return lista dos alunos, vazia quando não há registros
++     */
+     public List<Aluno> listar() {
+         return dao.listarTodos();
+     }
+ 
++    /**
++     * Valida os dados e substitui um cadastro existente.
++     *
++     * @param aluno novos dados com matrícula existente, nome não vazio e média finita de 0 a 10, inclusive
++     * @throws IllegalArgumentException se o cadastro não atender às condições
++     * @throws IllegalStateException se a matrícula estiver ausente
++     */
+     public void alterar(Aluno aluno) {
+         validar(aluno);
+         dao.atualizar(aluno);
+     }
+ 
++    /**
++     * Remove o cadastro identificado pela matrícula.
++     *
++     * @param matricula identificador exato do cadastro
++     * @throws IllegalStateException se a matrícula estiver ausente
++     */
+     public void excluir(String matricula) {
+         dao.remover(matricula);
+     }
+diff --git a/Aula-10/src/siga/AlunoDAO.java b/Aula-10/src/siga/AlunoDAO.java
+index 63211df..400f47a 100644
+--- a/Aula-10/src/siga/AlunoDAO.java
++++ b/Aula-10/src/siga/AlunoDAO.java
+@@ -2,11 +2,29 @@ package siga;
+ 
+ import java.util.List;
+ 
++/** Cadastro de alunos consultado pela importação e pela fachada de matrícula. */
+ public interface AlunoDAO {
+ 
++    /**
++     * Guarda um novo aluno usando sua matrícula como chave.
++     *
++     * @param aluno registro da secretaria a cadastrar
++     * @throws IllegalStateException se a matrícula já estiver no cadastro em memória
++     */
+     void inserir(Aluno aluno);
+ 
++    /**
++     * Procura o aluno pelo identificador exato.
++     *
++     * @param matricula código usado como chave no cadastro
++     * @return aluno encontrado ou {@code null} se ausente
++     */
+     Aluno buscarPorMatricula(String matricula);
+ 
++    /**
++     * Obtém os alunos cadastrados até o momento.
++     *
++     * @return lista de alunos, vazia se nenhum tiver sido importado
++     */
+     List<Aluno> listarTodos();
+ }
+diff --git a/Aula-10/src/siga/CalculadoraDesconto.java b/Aula-10/src/siga/CalculadoraDesconto.java
+index ea52571..6a5d622 100644
+--- a/Aula-10/src/siga/CalculadoraDesconto.java
++++ b/Aula-10/src/siga/CalculadoraDesconto.java
+@@ -2,6 +2,12 @@ package siga;
+ 
+ public class CalculadoraDesconto {
+ 
++    /**
++     * Consulta o direito ao desconto do aluno.
++     *
++     * @param aluno cadastro cujo indicador de bolsa será consultado
++     * @return fração do preço a descontar, 0,50 para bolsistas e 0 para os demais
++     */
+     public double calcular(Aluno aluno) {
+         return aluno.isBolsista() ? 0.50 : 0.0;
+     }
+diff --git a/Aula-10/src/siga/ControleVagas.java b/Aula-10/src/siga/ControleVagas.java
+index 2c00254..3e07f46 100644
+--- a/Aula-10/src/siga/ControleVagas.java
++++ b/Aula-10/src/siga/ControleVagas.java
+@@ -12,10 +12,22 @@ public class ControleVagas {
+         vagasPorTurma.put("DSM-2B", 0);
+     }
+ 
++    /**
++     * Consulta o saldo de vagas da turma.
++     *
++     * @param codigoTurma identificador exato da turma
++     * @return {@code true} se houver pelo menos uma vaga, ou {@code false} se a turma estiver lotada ou ausente
++     */
+     public boolean haVaga(String codigoTurma) {
+         return vagasPorTurma.getOrDefault(codigoTurma, 0) > 0;
+     }
+ 
++    /**
++     * Subtrai uma vaga do saldo da turma.
++     *
++     * @param codigoTurma identificador da turma da matrícula
++     * @throws IllegalStateException se a turma estiver lotada ou ausente
++     */
+     public void reservar(String codigoTurma) {
+         int restantes = vagasPorTurma.getOrDefault(codigoTurma, 0);
+         if (restantes <= 0) {
+diff --git a/Aula-10/src/siga/FachadaMatricula.java b/Aula-10/src/siga/FachadaMatricula.java
+index df5813d..9430b23 100644
+--- a/Aula-10/src/siga/FachadaMatricula.java
++++ b/Aula-10/src/siga/FachadaMatricula.java
+@@ -22,6 +22,16 @@ public class FachadaMatricula {
+         this.notificador = notificador;
+     }
+ 
++    /**
++     * Valida a solicitação, grava a matrícula, reserva uma vaga e simula a confirmação.
++     *
++     * @param matricula identificador exato de um aluno existente no cadastro
++     * @param cpf texto que deve conter exatamente 11 dígitos após remover os demais caracteres
++     * @param codigoTurma identificador de uma turma com vagas disponíveis
++     * @return matrícula gravada, com o desconto calculado para o aluno
++     * @throws IllegalArgumentException se cpf for nulo ou não contiver 11 dígitos
++     * @throws IllegalStateException se o aluno estiver ausente ou a turma não tiver vagas
++     */
+     public Matricula matricular(String matricula, String cpf, String codigoTurma) {
+         if (!validadorCpf.valido(cpf)) {
+             throw new IllegalArgumentException("CPF inválido.");
+diff --git a/Aula-10/src/siga/FonteDeAlunos.java b/Aula-10/src/siga/FonteDeAlunos.java
+index 99170f6..5a9ae02 100644
+--- a/Aula-10/src/siga/FonteDeAlunos.java
++++ b/Aula-10/src/siga/FonteDeAlunos.java
+@@ -2,6 +2,12 @@ package siga;
+ 
+ import java.util.List;
+ 
++/** Fonte de registros de aluno usada pelo importador e pelo relatório. */
+ public interface FonteDeAlunos {
++    /**
++     * Fornece os registros disponíveis para leitura.
++     *
++     * @return lista de alunos, incluindo os registros inativos quando presentes na origem
++     */
+     List<Aluno> listar();
+ }
+diff --git a/Aula-10/src/siga/ImportadorAlunos.java b/Aula-10/src/siga/ImportadorAlunos.java
+index 5b163f0..1215ca5 100644
+--- a/Aula-10/src/siga/ImportadorAlunos.java
++++ b/Aula-10/src/siga/ImportadorAlunos.java
+@@ -9,6 +9,12 @@ public class ImportadorAlunos {
+         this.dao = dao;
+     }
+ 
++    /**
++     * Insere no DAO, em sequência, os registros devolvidos pela fonte.
++     *
++     * @return quantidade de inserções realizadas, zero quando a fonte está vazia
++     * @throws IllegalStateException se o DAO em memória rejeitar uma matrícula duplicada. Inserções anteriores permanecem
++     */
+     public int importar() {
+         int importados = 0;
+         for (Aluno aluno : fonte.listar()) {
+diff --git a/Aula-10/src/siga/MatriculaDAO.java b/Aula-10/src/siga/MatriculaDAO.java
+index 1f77937..5fe8356 100644
+--- a/Aula-10/src/siga/MatriculaDAO.java
++++ b/Aula-10/src/siga/MatriculaDAO.java
+@@ -2,9 +2,20 @@ package siga;
+ 
+ import java.util.List;
+ 
++/** Destino das matrículas produzidas pela fachada. */
+ public interface MatriculaDAO {
+ 
++    /**
++     * Acrescenta uma matrícula ao armazenamento.
++     *
++     * @param matricula vínculo criado entre um aluno e uma turma
++     */
+     void inserir(Matricula matricula);
+ 
++    /**
++     * Consulta as matrículas gravadas.
++     *
++     * @return lista de vínculos, vazia antes da primeira gravação
++     */
+     List<Matricula> listarTodas();
+ }
+diff --git a/Aula-10/src/siga/NotificadorEmail.java b/Aula-10/src/siga/NotificadorEmail.java
+index bd35391..f5f50da 100644
+--- a/Aula-10/src/siga/NotificadorEmail.java
++++ b/Aula-10/src/siga/NotificadorEmail.java
+@@ -2,6 +2,12 @@ package siga;
+ 
+ public class NotificadorEmail {
+ 
++    /**
++     * Simula o envio da confirmação imprimindo uma mensagem no console.
++     *
++     * @param aluno cadastro cujo nome é mostrado como destinatário
++     * @param matricula vínculo apresentado na confirmação
++     */
+     public void enviarConfirmacao(Aluno aluno, Matricula matricula) {
+         System.out.println("   [e-mail] Confirmação enviada a " + aluno.getNome()
+                 + ": " + matricula);
+diff --git a/Aula-10/src/siga/RelatorioSituacao.java b/Aula-10/src/siga/RelatorioSituacao.java
+index 0167862..f5e3754 100644
+--- a/Aula-10/src/siga/RelatorioSituacao.java
++++ b/Aula-10/src/siga/RelatorioSituacao.java
+@@ -7,6 +7,7 @@ public class RelatorioSituacao {
+         this.fonte = fonte;
+     }
+ 
++    /** Escreve no console uma linha por aluno, com a situação informada pela fonte. */
+     public void imprimir() {
+         System.out.println("   Situação segundo o relatório:");
+         for (Aluno aluno : fonte.listar()) {
+diff --git a/Aula-10/src/siga/ValidadorCpf.java b/Aula-10/src/siga/ValidadorCpf.java
+index 39c37bb..7b6004b 100644
+--- a/Aula-10/src/siga/ValidadorCpf.java
++++ b/Aula-10/src/siga/ValidadorCpf.java
+@@ -2,6 +2,12 @@ package siga;
+ 
+ public class ValidadorCpf {
+ 
++    /**
++     * Verifica apenas a quantidade de dígitos do CPF.
++     *
++     * @param cpf texto com ou sem formatação, que pode ser nulo
++     * @return {@code true} quando restarem exatamente 11 dígitos
++     */
+     public boolean valido(String cpf) {
+         if (cpf == null) {
+             return false;
+diff --git a/Aula-11/src/siga/GradeCurricular.java b/Aula-11/src/siga/GradeCurricular.java
+index 41b6975..d053340 100644
+--- a/Aula-11/src/siga/GradeCurricular.java
++++ b/Aula-11/src/siga/GradeCurricular.java
+@@ -1,10 +1,23 @@
+ package siga;
+ 
+ public class GradeCurricular {
++    /**
++     * Consulta a carga horária de uma disciplina ou de um módulo inteiro.
++     *
++     * @param item elemento curricular não nulo que será consultado
++     * @return carga horária do elemento em horas
++     */
+     public int calcularCarga(ItemCurricular item) {
+         return item.getCargaHoraria();
+     }
+ 
++    /**
++     * Exibe o item curricular e, para módulos, os itens descendentes.
++     *
++     * @param item disciplina ou módulo não nulo que será apresentado
++     * @param nivel profundidade inicial não negativa
++     * @throws IllegalArgumentException se nivel for negativo
++     */
+     public void imprimir(ItemCurricular item, int nivel) {
+         item.imprimir(nivel);
+     }
+diff --git a/Aula-11/src/siga/ItemCurricular.java b/Aula-11/src/siga/ItemCurricular.java
+index 632e041..adff346 100644
+--- a/Aula-11/src/siga/ItemCurricular.java
++++ b/Aula-11/src/siga/ItemCurricular.java
+@@ -1,6 +1,18 @@
+ package siga;
+ 
++/** Elemento que contribui para a carga horária da grade. */
+ public interface ItemCurricular {
++    /**
++     * Informa a carga do item.
++     *
++     * @return quantidade de horas da disciplina ou soma das horas dos filhos
++     */
+     int getCargaHoraria();
++    /**
++     * Apresenta o item no console com indentação proporcional à profundidade.
++     *
++     * @param nivel profundidade não negativa, com duas posições por nível
++     * @throws IllegalArgumentException se nivel for negativo
++     */
+     void imprimir(int nivel);
+ }
+diff --git a/Aula-11/src/siga/Relatorio.java b/Aula-11/src/siga/Relatorio.java
+index 4c79bd5..9dac339 100644
+--- a/Aula-11/src/siga/Relatorio.java
++++ b/Aula-11/src/siga/Relatorio.java
+@@ -1,5 +1,11 @@
+ package siga;
+ 
++/** Componente que produz um relatório em texto e aceita composição com decoradores. */
+ public interface Relatorio {
++    /**
++     * Gera o relatório com a formatação aplicada pelo componente.
++     *
++     * @return conteúdo textual do relatório
++     */
+     String gerar();
+ }
+diff --git a/Aula-12/src/siga/FachadaMatricula.java b/Aula-12/src/siga/FachadaMatricula.java
+index f209171..5a8d704 100644
+--- a/Aula-12/src/siga/FachadaMatricula.java
++++ b/Aula-12/src/siga/FachadaMatricula.java
+@@ -11,6 +11,16 @@ public class FachadaMatricula {
+         this.publicador = publicador;
+     }
+ 
++    /**
++     * Grava o vínculo em memória e publica o evento antes de devolvê-lo.
++     *
++     * @param aluno cadastro associado à matrícula
++     * @param codigoTurma identificação da turma que será divulgada aos ouvintes
++     * @param turmaLotada indica se a matrícula preencheu a última vaga, dado informado pelo chamador
++     * @param politica regra de desconto aplicada quando o valor for calculado
++     * @return vínculo gravado em memória
++     * @throws NullPointerException se politica for nula
++     */
+     public Matricula matricular(Aluno aluno, String codigoTurma, boolean turmaLotada,
+                                PoliticaDesconto politica) {
+         Matricula nova = new Matricula(aluno, codigoTurma, politica, turmaLotada);
+@@ -19,6 +29,11 @@ public class FachadaMatricula {
+         return nova;
+     }
+ 
++    /**
++     * Consulta os vínculos gravados nesta instância.
++     *
++     * @return nova lista em ordem de inserção, vazia antes da primeira matrícula
++     */
+     public List<Matricula> listar() {
+         return new ArrayList<>(armazem);
+     }
+diff --git a/Aula-12/src/siga/GeradorBoleto.java b/Aula-12/src/siga/GeradorBoleto.java
+index 0a5844d..9275910 100644
+--- a/Aula-12/src/siga/GeradorBoleto.java
++++ b/Aula-12/src/siga/GeradorBoleto.java
+@@ -1,10 +1,23 @@
+ package siga;
+ 
+ public class GeradorBoleto {
++    /**
++     * Calcula o valor cobrado pela mesma política usada na matrícula.
++     *
++     * @param matricula vínculo que define a política de desconto
++     * @param valorBase preço bruto da cobrança em reais
++     * @return preço líquido em reais
++     */
+     public double calcularValorDoBoleto(Matricula matricula, double valorBase) {
+         return matricula.calcularValor(valorBase);
+     }
+ 
++    /**
++     * Imprime o nome do aluno e o preço líquido no console, com duas casas decimais.
++     *
++     * @param matricula vínculo que define o aluno e a política de desconto
++     * @param valorBase preço bruto da cobrança em reais
++     */
+     public void emitir(Matricula matricula, double valorBase) {
+         System.out.printf("   [boleto] %s: R$ %.2f%n", matricula.getAluno().getNome(),
+                 calcularValorDoBoleto(matricula, valorBase));
+diff --git a/Aula-12/src/siga/OuvinteMatricula.java b/Aula-12/src/siga/OuvinteMatricula.java
+index f85fccb..46116be 100644
+--- a/Aula-12/src/siga/OuvinteMatricula.java
++++ b/Aula-12/src/siga/OuvinteMatricula.java
+@@ -1,5 +1,11 @@
+ package siga;
+ 
++/** Componente que recebe eventos de matrícula do publicador. */
+ public interface OuvinteMatricula {
++    /**
++     * Trata o evento após a gravação do vínculo.
++     *
++     * @param matricula vínculo gravado com os dados do aluno e da turma
++     */
+     void aoMatricular(Matricula matricula);
+ }
+diff --git a/Aula-12/src/siga/PoliticaDesconto.java b/Aula-12/src/siga/PoliticaDesconto.java
+index 042301e..b4dafd3 100644
+--- a/Aula-12/src/siga/PoliticaDesconto.java
++++ b/Aula-12/src/siga/PoliticaDesconto.java
+@@ -1,5 +1,12 @@
+ package siga;
+ 
++/** Política que calcula o preço final de acordo com o perfil do aluno. */
+ public interface PoliticaDesconto {
++    /**
++     * Aplica a regra de cobrança deste perfil.
++     *
++     * @param valorBase preço em reais antes do desconto
++     * @return preço final em reais, mantido integralmente quando não houver desconto
++     */
+     double calcular(double valorBase);
+ }
+diff --git a/Aula-12/src/siga/PublicadorMatricula.java b/Aula-12/src/siga/PublicadorMatricula.java
+index 7484bf3..4c9d07d 100644
+--- a/Aula-12/src/siga/PublicadorMatricula.java
++++ b/Aula-12/src/siga/PublicadorMatricula.java
+@@ -7,14 +7,30 @@ import java.util.concurrent.CopyOnWriteArrayList;
+ public class PublicadorMatricula {
+     private final CopyOnWriteArrayList<OuvinteMatricula> ouvintes = new CopyOnWriteArrayList<>();
+ 
++    /**
++     * Inclui um ouvinte caso ainda não esteja registrado.
++     *
++     * @param ouvinte componente que passará a receber eventos
++     * @throws NullPointerException se ouvinte for nulo
++     */
+     public void registrar(OuvinteMatricula ouvinte) {
+         ouvintes.addIfAbsent(Objects.requireNonNull(ouvinte));
+     }
+ 
++    /**
++     * Cancela a inscrição, se presente.
++     *
++     * @param ouvinte componente a deixar de notificar nos eventos seguintes
++     */
+     public void remover(OuvinteMatricula ouvinte) {
+         ouvintes.remove(ouvinte);
+     }
+ 
++    /**
++     * Notifica os ouvintes da lista atual. Registra e isola falhas de execução individuais.
++     *
++     * @param matricula vínculo enviado aos ouvintes deste evento
++     */
+     public void publicar(Matricula matricula) {
+         for (OuvinteMatricula ouvinte : List.copyOf(ouvintes)) {
+             try {
+diff --git a/Aula-13/src/siga/DocumentoAcademico.java b/Aula-13/src/siga/DocumentoAcademico.java
+index d3aa835..1a8ac1c 100644
+--- a/Aula-13/src/siga/DocumentoAcademico.java
++++ b/Aula-13/src/siga/DocumentoAcademico.java
+@@ -9,6 +9,14 @@ public abstract class DocumentoAcademico {
+         this.tipo = tipo;
+     }
+ 
++    /**
++     * Valida a regularidade, monta o documento e registra a emissão no log em memória.
++     *
++     * @param aluno cadastro acadêmico não nulo que será usado no documento
++     * @return texto com cabeçalho, corpo específico, data e o rodapé do tipo de documento
++     * @throws IllegalStateException se o aluno estiver irregular
++     * @throws NullPointerException se aluno for nulo
++     */
+     public final String emitir(Aluno aluno) {
+         validar(aluno);
+         String documento = cabecalho() + corpo(aluno) + rodape();
+diff --git a/Aula-13/src/siga/EstadoMatricula.java b/Aula-13/src/siga/EstadoMatricula.java
+index a5fa4e3..1447b98 100644
+--- a/Aula-13/src/siga/EstadoMatricula.java
++++ b/Aula-13/src/siga/EstadoMatricula.java
+@@ -1,20 +1,50 @@
+ package siga;
+ 
++/** Regras de transição aplicáveis a uma única situação de matrícula. */
+ public interface EstadoMatricula {
++    /**
++     * Identifica a situação regida pela implementação.
++     *
++     * @return código textual do estado atual
++     */
+     String getSituacao();
+ 
++    /**
++     * Transita para a situação confirmada quando a situação de origem é pré-matriculada ou trancada.
++     *
++     * @param matricula vínculo não nulo cujo estado deve corresponder a esta implementação
++     * @throws IllegalStateException se o estado atual não admitir a operação
++     */
+     default void confirmar(Matricula matricula) {
+         throw new IllegalStateException("Nao e possivel confirmar uma matricula " + getSituacao());
+     }
+ 
++    /**
++     * Transita para a situação trancada quando a situação de origem é confirmada.
++     *
++     * @param matricula vínculo não nulo cujo estado deve corresponder a esta implementação
++     * @throws IllegalStateException se o estado atual não admitir a operação
++     */
+     default void trancar(Matricula matricula) {
+         throw new IllegalStateException("Nao e possivel trancar uma matricula " + getSituacao());
+     }
+ 
++    /**
++     * Transita para a situação cancelada quando a situação de origem é pré-matriculada, confirmada ou trancada.
++     *
++     * @param matricula vínculo não nulo cujo estado deve corresponder a esta implementação
++     * @throws IllegalStateException se o estado atual não admitir a operação
++     */
+     default void cancelar(Matricula matricula) {
+         throw new IllegalStateException("Nao e possivel cancelar uma matricula " + getSituacao());
+     }
+ 
++    /**
++     * Transita para a situação concluída quando a situação de origem é confirmada.
++     *
++     * @param matricula vínculo não nulo cujo estado deve corresponder a esta implementação
++     * @throws IllegalStateException se o estado atual não admitir a operação
++     */
+     default void concluir(Matricula matricula) {
+         throw new IllegalStateException("Nao e possivel concluir uma matricula " + getSituacao());
+     }
+diff --git a/Aula-13/src/siga/LogAcademico.java b/Aula-13/src/siga/LogAcademico.java
+index e86eaf2..65d5fe1 100644
+--- a/Aula-13/src/siga/LogAcademico.java
++++ b/Aula-13/src/siga/LogAcademico.java
+@@ -7,12 +7,23 @@ public class LogAcademico {
+ 
+     private static final List<String> REGISTROS = new ArrayList<>();
+ 
++    /**
++     * Adiciona a emissão ao log da sessão e imprime sua identificação no console.
++     *
++     * @param documento código textual do tipo de documento emitido
++     * @param aluno cadastro cuja matrícula identifica o destinatário
++     */
+     public static void registrar(String documento, Aluno aluno) {
+         REGISTROS.add(documento + " - " + aluno.getMatricula());
+         System.out.println("   [log] " + documento + " emitido para "
+                 + aluno.getMatricula());
+     }
+ 
++    /**
++     * Consulta as emissões da sessão.
++     *
++     * @return nova lista com os registros na ordem de emissão
++     */
+     public static List<String> getRegistros() {
+         return new ArrayList<>(REGISTROS);
+     }
+diff --git a/Aula-13/src/siga/Matricula.java b/Aula-13/src/siga/Matricula.java
+index a85e97e..00b06f3 100644
+--- a/Aula-13/src/siga/Matricula.java
++++ b/Aula-13/src/siga/Matricula.java
+@@ -23,18 +23,38 @@ public class Matricula {
+         return estado.getSituacao();
+     }
+ 
++    /**
++     * Muda a situação para confirmada a partir de uma matrícula pré-matriculada ou trancada.
++     *
++     * @throws IllegalStateException se a situação atual não permitir essa transição
++     */
+     public void confirmar() {
+         estado.confirmar(this);
+     }
+ 
++    /**
++     * Muda a situação para trancada a partir de uma matrícula confirmada.
++     *
++     * @throws IllegalStateException se a situação atual não permitir essa transição
++     */
+     public void trancar() {
+         estado.trancar(this);
+     }
+ 
++    /**
++     * Muda a situação para cancelada a partir de uma matrícula pré-matriculada, confirmada ou trancada.
++     *
++     * @throws IllegalStateException se a situação atual não permitir essa transição
++     */
+     public void cancelar() {
+         estado.cancelar(this);
+     }
+ 
++    /**
++     * Muda a situação para concluída a partir de uma matrícula confirmada.
++     *
++     * @throws IllegalStateException se a situação atual não permitir essa transição
++     */
+     public void concluir() {
+         estado.concluir(this);
+     }
+diff --git a/Projeto Integrador da Disciplina - Aula 6/src/siga/Comando.java b/Projeto Integrador da Disciplina - Aula 6/src/siga/Comando.java
+index deadbfb..2365452 100644
+--- a/Projeto Integrador da Disciplina - Aula 6/src/siga/Comando.java	
++++ b/Projeto Integrador da Disciplina - Aula 6/src/siga/Comando.java	
+@@ -1,6 +1,12 @@
+ package siga;
+ 
+ /** Produto da família de acesso a dados: comando. (Código inicial — pronto.) */
++/** Comando de acesso a dados associado ao fornecedor da fábrica. */
+ public interface Comando {
++    /**
++     * Executa o comando no fornecedor. Nesta atividade a operação é simulada no console.
++     *
++     * @param sql texto SQL a exibir na simulação
++     */
+     void executar(String sql);
+ }
+diff --git a/Projeto Integrador da Disciplina - Aula 6/src/siga/Conexao.java b/Projeto Integrador da Disciplina - Aula 6/src/siga/Conexao.java
+index 8eba63d..291fd23 100644
+--- a/Projeto Integrador da Disciplina - Aula 6/src/siga/Conexao.java	
++++ b/Projeto Integrador da Disciplina - Aula 6/src/siga/Conexao.java	
+@@ -10,5 +10,6 @@ package siga;
+  * fornecedor (MySQL ou PostgreSQL). Interface pronta — é um "Produto".
+  */
+ public interface Conexao {
++    /** Inicia a conexão. As implementações da aula apenas anunciam a abertura no console. */
+     void abrir();
+ }
+diff --git a/Projeto Integrador da Disciplina - Aula 6/src/siga/FabricaBanco.java b/Projeto Integrador da Disciplina - Aula 6/src/siga/FabricaBanco.java
+index 7cad00f..8f5231e 100644
+--- a/Projeto Integrador da Disciplina - Aula 6/src/siga/FabricaBanco.java	
++++ b/Projeto Integrador da Disciplina - Aula 6/src/siga/FabricaBanco.java	
+@@ -1,8 +1,19 @@
+ package siga;
+ 
++/** Fábrica de conexão e comando da mesma família de acesso a dados. */
+ public interface FabricaBanco {
+ 
++    /**
++     * Cria uma conexão para o fornecedor selecionado.
++     *
++     * @return conexão simulada ainda por abrir
++     */
+     Conexao criarConexao();
+ 
++    /**
++     * Cria um objeto de execução para o mesmo fornecedor da conexão.
++     *
++     * @return comando que simula a execução
++     */
+     Comando criarComando();
+ }
+\ No newline at end of file
+diff --git a/Projeto Integrador da Disciplina - Aula 7/src/siga/AlunoDAO.java b/Projeto Integrador da Disciplina - Aula 7/src/siga/AlunoDAO.java
+index d1fb03b..28db30a 100644
+--- a/Projeto Integrador da Disciplina - Aula 7/src/siga/AlunoDAO.java	
++++ b/Projeto Integrador da Disciplina - Aula 7/src/siga/AlunoDAO.java	
+@@ -2,15 +2,42 @@ package siga;
+ 
+ import java.util.List;
+ 
++/** Operações de acesso aos alunos. As implementações da aula armazenam os dados em memória. */
+ public interface AlunoDAO {
+ 
++    /**
++     * Insere um registro na coleção.
++     *
++     * @param aluno cadastro com matrícula usada na consulta
++     */
+     void inserir(Aluno aluno);
+ 
++    /**
++     * Procura pelo identificador informado.
++     *
++     * @param matricula identificador exato do registro
++     * @return aluno encontrado ou {@code null} se ausente
++     */
+     Aluno buscarPorMatricula(String matricula);
+ 
++    /**
++     * Obtém os registros disponíveis no momento da consulta.
++     *
++     * @return nova lista, vazia se nenhum aluno estiver armazenado
++     */
+     List<Aluno> listarTodos();
+ 
++    /**
++     * Atualiza o registro correspondente. O DAO baseado em mapa também inclui chaves ausentes.
++     *
++     * @param aluno registro com o identificador e os valores a armazenar
++     */
+     void atualizar(Aluno aluno);
+ 
++    /**
++     * Remove os registros com o identificador informado, se existirem.
++     *
++     * @param matricula identificador exato a remover
++     */
+     void remover(String matricula);
+ }
+\ No newline at end of file
+diff --git a/Projeto Integrador da Disciplina - Aula 7/src/siga/ServicoMatricula.java b/Projeto Integrador da Disciplina - Aula 7/src/siga/ServicoMatricula.java
+index 2fc5191..89d8ea3 100644
+--- a/Projeto Integrador da Disciplina - Aula 7/src/siga/ServicoMatricula.java	
++++ b/Projeto Integrador da Disciplina - Aula 7/src/siga/ServicoMatricula.java	
+@@ -10,6 +10,12 @@ public class ServicoMatricula {
+         this.alunoDAO = alunoDAO;
+     }
+ 
++    /**
++     * Verifica os limites da média e encaminha o cadastro ao DAO.
++     *
++     * @param aluno cadastro a inserir, com média de 0 a 10
++     * @throws IllegalArgumentException se a média for menor que 0 ou maior que 10
++     */
+     public void matricular(Aluno aluno) {
+ 
+         if (aluno.getMedia() < 0 || aluno.getMedia() > 10) {
+@@ -21,6 +27,7 @@ public class ServicoMatricula {
+         alunoDAO.inserir(aluno);
+     }
+ 
++    /** Imprime o cabeçalho e os registros devolvidos pelo DAO no console. */
+     public void gerarRelatorio() {
+ 
+         List<Aluno> alunos = alunoDAO.listarTodos();
+diff --git a/Projeto Integrador da disciplina - Aula 3/src/siga/Desconto.java b/Projeto Integrador da disciplina - Aula 3/src/siga/Desconto.java
+index 1e941c7..3964c8f 100644
+--- a/Projeto Integrador da disciplina - Aula 3/src/siga/Desconto.java	
++++ b/Projeto Integrador da disciplina - Aula 3/src/siga/Desconto.java	
+@@ -1,7 +1,14 @@
+ package siga;
+ 
++/** Política de cálculo do valor final da mensalidade. */
+ public interface Desconto {
+ 
++    /**
++     * Aplica a política configurada sobre a mensalidade.
++     *
++     * @param valorBase valor da mensalidade em reais antes do desconto
++     * @return valor final em reais
++     */
+     double aplicar(double valorBase);
+ 
+ }
+\ No newline at end of file
+diff --git a/Projeto Integrador da disciplina - Aula 3/src/siga/Matricula.java b/Projeto Integrador da disciplina - Aula 3/src/siga/Matricula.java
+index e3d9df6..f4055e1 100644
+--- a/Projeto Integrador da disciplina - Aula 3/src/siga/Matricula.java	
++++ b/Projeto Integrador da disciplina - Aula 3/src/siga/Matricula.java	
+@@ -1,23 +1,8 @@
+ package siga;
+ 
+ /**
+- * Código INICIAL da atividade — contém violações PROPOSITAIS do SOLID.
+- *
+- * PROBLEMA 2 — Violação do Princípio Aberto/Fechado (OCP):
+- * o método calcularMensalidade usa um bloco de condicionais por TIPO de desconto
+- * que cresce a cada novo tipo. Adicionar "convênio", "funcionário" ou qualquer
+- * outro desconto exige MODIFICAR este método e testá-lo novamente por inteiro.
+- *
+- * PROBLEMA 3 — Violação do Princípio da Inversão de Dependência (DIP):
+- * a classe depende DIRETAMENTE de uma implementação concreta de persistência
+- * (GravadorMySQL), instanciada com "new" dentro dela. Deveria depender de uma
+- * abstração (uma interface), permitindo trocar a implementação sem alterá-la.
+- *
+- * Tarefa (etapas 3 e 4 da ficha):
+- *   - substituir o bloco condicional por polimorfismo (interface Desconto e uma
+- *     classe por tipo de desconto), tornando o cálculo aberto para extensão;
+- *   - inverter a dependência concreta de GravadorMySQL, fazendo a classe depender
+- *     de uma interface (ex.: MatriculaRepositorio).
++ * Matrícula com política de desconto e destino de gravação recebidos pelo construtor.
++ * A política calcula a mensalidade e o repositório recebe o resumo textual da matrícula.
+  */
+ public class Matricula {
+ 
+@@ -34,10 +19,18 @@ public class Matricula {
+     this.repositorio = repositorio;
+ }
+ 
++    /**
++ * Matrícula com política de desconto e destino de gravação recebidos pelo construtor.
++ * A política calcula a mensalidade e o repositório recebe o resumo textual da matrícula.
++ */
+     public double calcularMensalidade() {
+     return desconto.aplicar(valorBase);
+ }
+ 
++    /**
++ * Matrícula com política de desconto e destino de gravação recebidos pelo construtor.
++ * A política calcula a mensalidade e o repositório recebe o resumo textual da matrícula.
++ */
+     public void salvar() {
+         repositorio.gravar("Matrícula de " + aluno.getNome()
+         + " - mensalidade: " + calcularMensalidade());
+diff --git a/Projeto Integrador da disciplina - Aula 3/src/siga/MatriculaRepositorio.java b/Projeto Integrador da disciplina - Aula 3/src/siga/MatriculaRepositorio.java
+index 0dec079..2150acb 100644
+--- a/Projeto Integrador da disciplina - Aula 3/src/siga/MatriculaRepositorio.java	
++++ b/Projeto Integrador da disciplina - Aula 3/src/siga/MatriculaRepositorio.java	
+@@ -1,7 +1,13 @@
+ package siga;
+ 
++/** Destino dos dados textuais de uma matrícula. */
+ public interface MatriculaRepositorio {
+ 
++    /**
++     * Encaminha a descrição da matrícula ao destino configurado.
++     *
++     * @param dados texto com os dados que devem ser registrados
++     */
+     void gravar(String dados);
+ 
+ }
+\ No newline at end of file
